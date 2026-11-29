@@ -1,6 +1,6 @@
 # Architecture
 
-## Current state (2026-11-15)
+## Current state (2026-11-30)
 
 ML-Pipeline-Anomaly-Detection turns upstream data into validated features, trains versioned Isolation Forest
 models, serves them in batch and online, and monitors them.
@@ -22,7 +22,7 @@ models, serves them in batch and online, and monitors them.
 8. Prediction, drift, alert, and rollback evidence goes to JSONL and to the
    `ml`, `monitoring`, and `audit` schemas; [AI-Decision-Intelligence-Layer](https://github.com/HimanshuLabs/AI-Decision-Intelligence-Layer) reads the `integration.*` views.
 
-Active model: `v007` (segmented, `feature_schema_v003`, 52 features in total,
+Active model: `v008` (segmented, `feature_schema_v003`, 52 features in total,
 baseline anomaly rate 0.0500).
 
 <!-- BEGIN REAL_SOURCE_ML_BRIDGE -->

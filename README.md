@@ -28,17 +28,17 @@ The core system proves:
 
 ## Scale run
 
-Run on 2026-11-26 on the upstream data of
+Run on 2026-11-30 on the upstream data of
 [Real-time-personalization-pipeline](https://github.com/HimanshuLabs/Real-time-personalization-pipeline)
 and [Batch-Lakehouse-Marketing-Analytics](https://github.com/HimanshuLabs/Batch-Lakehouse-Marketing-Analytics)
 at 3,99,997 customers. Synthetic data, one local machine (16 threads), not production.
 
 | Step | Result | Time |
 |---|---|---|
-| Extract | `real_source_20261126T120904Z`: 11,85,050 rows, 6 entity types | 1058 s |
-| Retrain | `v007`: 6 segments, 52 features, gate 26/26 | 95 s |
-| Promote | `v007` production, `v006` archived | |
-| Batch | `0cbe4b79-5fd9-4628-bb01-b7eeaf918cf7`: 11,85,050 rows, 59,255 anomalies | 562 s |
+| Extract | `real_source_20261129T191220Z`: 11,85,050 rows, 6 entity types | 627 s |
+| Retrain | `v008`: 6 segments, 52 features, gate 26/26 | 96 s |
+| Promote | `v008` production, `v007` archived | |
+| Batch | `5d77423e-65a7-4cec-92d2-8d2b32ffa0aa`: 11,85,050 rows, 59,255 anomalies | 574 s |
 | Verify | 14/14 | |
 
 CI runs the default size (about 500 customers), not this run. Checks, counts and hashes:
@@ -112,7 +112,7 @@ rollback to previous stable model
 
 ## Model lifecycle
 
-Registered versions on 2026-11-26:
+Registered versions on 2026-11-30:
 
 | Version | Status | Kind | Feature schema | Why |
 |---|---|---|---|---|
@@ -122,21 +122,22 @@ Registered versions on 2026-11-26:
 | `v004` | archived | segmented | `feature_schema_v003` | One Isolation Forest per entity type (6 segments, 52 features in total); production until v006. |
 | `v005` | rolled_back | segmented | `feature_schema_v003` | Retrained from a fresh read-only extract (same data as v004); `training_dataset_id` `64e7a3c0-bd07-5f74-95f5-71cc9e494e1b`, MLflow run `93a91a6a69834659befd027b2496b953`. Promoted, then rolled back to v004: the first real rollback (compose and kind). |
 | `v006` | archived | segmented | `feature_schema_v003` | Retrained on the snapshot `real_source_20261120T182648Z` (11,85,067 rows, 6 segments, 52 features in total); `training_dataset_id` `646b5b2a-d4fa-5564-b76a-b04ae2e276fe`, MLflow run `a6ff1f0b52094a248618ca1b714e4e52`. Production from 2026-11-20 until v007. |
-| `v007` | production | segmented | `feature_schema_v003` | Retrained on the snapshot `real_source_20261126T120904Z` (11,85,050 rows, 6 segments, 52 features in total); `training_dataset_id` `01191f7a-d246-5873-b5c3-5605fc867761`, MLflow run `906124d6de5a4f078c377eadc933f8f0`. Promoted on 2026-11-26, when v006 was archived. |
+| `v007` | archived | segmented | `feature_schema_v003` | Retrained on the snapshot `real_source_20261126T120904Z` (11,85,050 rows, 6 segments, 52 features in total); `training_dataset_id` `01191f7a-d246-5873-b5c3-5605fc867761`, MLflow run `906124d6de5a4f078c377eadc933f8f0`. Production from 2026-11-26 until v008. |
+| `v008` | production | segmented | `feature_schema_v003` | Retrained on the snapshot `real_source_20261129T191220Z` (11,85,050 rows, 6 segments, 52 features in total); `training_dataset_id` `1f791de9-3e3a-53fc-9ea6-69f6e2a687ff`, MLflow run `5b3b3834b12e4822b33432f342360e42`. Promoted on 2026-11-30, when v007 was archived. |
 
 Current active model:
 
 | Field | Value |
 |---|---|
 | Model name | `isolation_forest` |
-| Active version | `v007` |
+| Active version | `v008` |
 | Model kind | segmented: `campaign`, `customer`, `funnel_day`, `product`, `user`, `web_customer` |
-| Snapshot | `real_source_20261126T120904Z` (`real_source_extract`) |
+| Snapshot | `real_source_20261129T191220Z` (`real_source_extract`) |
 | Feature schema version | `feature_schema_v003` |
 | Feature count | `52` (each segment scores its own subset) |
 | Baseline anomaly rate | `0.0500` |
 | Label availability | `unlabeled_proxy_metrics` |
-| Artifact path | `artifacts/models/isolation_forest/model_version=v007/model.joblib` |
+| Artifact path | `artifacts/models/isolation_forest/model_version=v008/model.joblib` |
 
 The table is a dated snapshot. The live state comes from the API and the registry:
 
@@ -531,14 +532,14 @@ own transaction; a failed `ANALYZE` is logged and the run is kept.
 ```bash
 tools python -m anomaly_detection.database apply-schema
 # extract: the command in "Training snapshots"
-tools python -m anomaly_detection.retrain --snapshot latest --model-version v007 --compare-with v006
-tools python -m anomaly_detection.registry promote --model-version v007 --notes "re-run on the new upstream data"
+tools python -m anomaly_detection.retrain --snapshot latest --model-version v008 --compare-with v007
+tools python -m anomaly_detection.registry promote --model-version v008 --notes "rehearsal retrain on the final code (29 Nov snapshot)"
 tools python -m anomaly_detection.batch_inference \
   --input-path data/features/training/snapshot_date=DATE/snapshot_id=SNAPSHOT_ID/features.parquet \
   --source-project project_4 --source-table real_source_snapshot
 ```
 
-2026-11-26: extract 1058 s, retrain 95 s, batch 562 s.
+2026-11-30: extract 627 s, retrain 96 s, batch 574 s.
 Evidence: [docs/scale_run_evidence.md](docs/scale_run_evidence.md).
 
 ## Online FastAPI inference
@@ -701,10 +702,10 @@ previous stable version. The target must:
 
 Among eligible versions the most recently archived one is chosen. The first real
 rollbacks, v005 → v004, ran on 2026-11-16 in compose and on both replicas of the kind
-cluster (see [the rollback runbook](docs/rollback_runbook.md)). **v007 is active and its
-rollback target is v006**, the most recently archived version with the same segment
+cluster (see [the rollback runbook](docs/rollback_runbook.md)). **v008 is active and its
+rollback target is v007**, the most recently archived version with the same segment
 spec (v005 is `rolled_back`, v001 and v003 are retired, v002 is single); the dry run
-v007 → v006 passed on 2026-11-26.
+v008 → v007 passed on 2026-11-30.
 
 Rollback supports:
 
@@ -863,7 +864,7 @@ Until then, anomaly-quality discussion remains proxy-based and explicitly labele
 
 The data is unlabeled, so no precision, recall, or F1 can be computed. Isolation Forest
 flags the lowest-scoring `contamination` share of the training rows (0.05), so the
-training anomaly rate (v007: 0.0500 overall, 0.050–0.054 per entity type) is about 5% by
+training anomaly rate (v008: 0.0500 overall, 0.050–0.054 per entity type) is about 5% by
 construction and says nothing about quality. `evaluation_report.json` is computed on the
 training snapshot itself, not on a hold-out set. The only signals are proxy and
 operational ones: score distributions, the anomaly rate over time against that baseline,
@@ -874,7 +875,7 @@ deployed threshold.
 
 Fault injection (`scripts/fault_injection.py`) copies a seeded 1% of each segment's rows
 (at least 5), applies one synthetic fault per feature family, and scores them in memory
-with the active model; it writes only its report. On v007's training snapshot the share
+with the active model; it writes only its report. On v008's training snapshot the share
 of synthetic faults flagged was 0.0755 to 0.4075 per segment and fault in `customer`,
 `user` and `web_customer` (3,840 to 4,000 faulted rows each), against a clean flag rate
 of 0.0500. `campaign`, `product` and `funnel_day` (5 to 12 faulted rows) are too small to
@@ -1217,7 +1218,7 @@ docker compose down --remove-orphans
 - Security: every service binds to 127.0.0.1 and local passwords live in the git-ignored
   `.env`; administrative endpoints protected by one shared token (no users or roles).
 - the drift job reads every batch payload of the last 24 hours, in chunks into
-  per-segment columns: peak 0.51 GB at 11.85 lakh rows, inside the 512 MiB limit of its
+  per-segment columns: peak 0.51 GB at 11.85 lakh rows (measured 2026-11-26), inside the 512 MiB limit of its
   CronJob.
 
 ## Completion definition
