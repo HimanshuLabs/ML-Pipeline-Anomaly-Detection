@@ -251,8 +251,8 @@ in-process, so every replica follows a promote or rollback without a restart.
 Current pointer (`configs/active_model.yaml`, mirroring the database):
 
     model_name: isolation_forest
-    active_model_version: v007
-    artifact_path: artifacts/models/isolation_forest/model_version=v007/model.joblib
+    active_model_version: v008
+    artifact_path: artifacts/models/isolation_forest/model_version=v008/model.joblib
     feature_schema_version: feature_schema_v003
     status: production
 
@@ -260,7 +260,7 @@ The artifact path is stored repo-relative.
 
 ---
 
-## Current model state (2026-11-26)
+## Current model state (2026-11-30)
 
 | Version | Status | Kind | Feature schema | Notes |
 |---|---|---|---|---|
@@ -270,10 +270,11 @@ The artifact path is stored repo-relative.
 | `v004` | archived | segmented | `feature_schema_v003` | One Isolation Forest per entity type (6 segments, 52 features); baseline anomaly rate 0.0507; production until v006. |
 | `v005` | rolled_back | segmented | `feature_schema_v003` | Retrained on 2026-11-16 from a fresh read-only extract (`real_source_20261116T035043Z`, same data as v004); `training_dataset_id` `64e7a3c0-bd07-5f74-95f5-71cc9e494e1b`, MLflow run `93a91a6a69834659befd027b2496b953`. Promoted, then rolled back to v004 (the first real rollback). |
 | `v006` | archived | segmented | `feature_schema_v003` | Trained on `real_source_20261120T182648Z` (11,85,067 rows); `training_dataset_id` `646b5b2a-d4fa-5564-b76a-b04ae2e276fe`, MLflow run `a6ff1f0b52094a248618ca1b714e4e52`; baseline anomaly rate 0.0500; production 2026-11-20 until v007. |
-| `v007` | production | segmented | `feature_schema_v003` | Trained on `real_source_20261126T120904Z` (11,85,050 rows); `training_dataset_id` `01191f7a-d246-5873-b5c3-5605fc867761`, MLflow run `906124d6de5a4f078c377eadc933f8f0`; baseline anomaly rate 0.0500. |
+| `v007` | archived | segmented | `feature_schema_v003` | Trained on `real_source_20261126T120904Z` (11,85,050 rows); `training_dataset_id` `01191f7a-d246-5873-b5c3-5605fc867761`, MLflow run `906124d6de5a4f078c377eadc933f8f0`; baseline anomaly rate 0.0500; production 2026-11-26 until v008. |
+| `v008` | production | segmented | `feature_schema_v003` | Trained on `real_source_20261129T191220Z` (11,85,050 rows); `training_dataset_id` `1f791de9-3e3a-53fc-9ea6-69f6e2a687ff`, MLflow run `5b3b3834b12e4822b33432f342360e42`; baseline anomaly rate 0.0500. |
 
-v007 is active; its rollback target is v006 (dry run
-2026-11-26): the most recently archived version with the same segment spec.
+v008 is active; its rollback target is v007 (dry run
+2026-11-30): the most recently archived version with the same segment spec.
 The live state is in `ml.model_registry` and `ml.active_model_pointer`, and
 `GET /model/active` reports the served version.
 

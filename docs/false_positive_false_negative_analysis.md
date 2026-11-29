@@ -31,24 +31,24 @@ This document keeps that line clean.
 
 ## Current model context
 
-Production model state on 2026-11-15 (the live state comes from `GET /model/active`):
+Production model state on 2026-11-30 (the live state comes from `GET /model/active`):
 
 | Field | Value |
 | --- | --- |
 | Model name | `isolation_forest` |
-| Active version | `v004` |
+| Active version | `v008` |
 | Model kind | segmented: one Isolation Forest per entity type, 6 segments (`campaign`, `customer`, `funnel_day`, `product`, `user`, `web_customer`) |
-| Snapshot | `real_source_20261115T010701Z` (`real_source_extract`) |
-| Training row count | `2,504` (37 to 926 per segment) |
+| Snapshot | `real_source_20261129T191220Z` (`real_source_extract`) |
+| Training row count | `11,85,050` (37 to 3,99,997 per segment) |
 | Feature schema version | `feature_schema_v003` |
 | Feature count | `52` (each segment scores its own subset) |
-| Baseline anomaly rate | `0.0507` overall; `0.050`–`0.054` per segment |
+| Baseline anomaly rate | `0.0500` overall; `0.050`–`0.054` per segment |
 | Label availability | `unlabeled_proxy_metrics` |
 | Metric type | `unsupervised_training_baseline` |
 
 The active model was trained on a real-source snapshot, but the anomaly labels are not real labels.
 
-The v004 baseline tells us that each segment's model flagged about 5% (5.0% to 5.4%) of its own training rows as anomalous under the active scoring behavior.
+The v008 baseline tells us that each segment's model flagged about 5% (5.0% to 5.4%) of its own training rows as anomalous under the active scoring behavior.
 
 It does not tell us that 5% of records were truly bad.
 
@@ -287,7 +287,7 @@ That is the correct choice.
 
 ## Why the current threshold position is reasonable
 
-The active v007 baseline anomaly rate is:
+The active v008 baseline anomaly rate is:
 
 `0.0500` overall, `0.050`–`0.054` per segment
 
@@ -714,7 +714,7 @@ Until then, proxy metrics remain the honest boundary.
 This pipeline can honestly claim:
 
 * The platform trains an unsupervised Isolation Forest anomaly model.
-* The active model is versioned as `v007`, segmented into one Isolation Forest per entity type.
+* The active model is versioned as `v008`, segmented into one Isolation Forest per entity type.
 * The active model was trained from a real-source extraction.
 * The model has baseline anomaly-rate statistics.
 * The model has feature-level baseline statistics.

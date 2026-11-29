@@ -1,9 +1,9 @@
 # Latency Budget — ML-Pipeline-Anomaly-Detection
 
-## Current state (2026-11-26)
+## Current state (2026-11-30)
 
 - Online inference endpoint: `POST /predict` (and `POST /predict/batch`).
-- Active production model: `v007`, segmented (one Isolation Forest per entity type, 52
+- Active production model: `v008`, segmented (one Isolation Forest per entity type, 52
   features in total), served from the shared pointer by `OnlineInferenceService`. The
   latest measurement is of v004 (2026-11-15).
 - Online prediction latency budget: `p95 < 200 ms`.

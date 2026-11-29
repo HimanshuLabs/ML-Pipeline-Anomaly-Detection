@@ -21,7 +21,7 @@ This keeps this pipeline aligned with the wider platform:
 | Area | Status | Notes |
 |---|---|---|
 | Active production model loading | Implemented | The version named by the shared pointer: `ml.active_model_pointer` in database mode, else `configs/active_model.yaml`. |
-| Production model version | Implemented | `v007` on 2026-11-26: segmented, one Isolation Forest per entity type, `feature_schema_v003`. |
+| Production model version | Implemented | `v008` on 2026-11-30: segmented, one Isolation Forest per entity type, `feature_schema_v003`. |
 | Batch scoring | Implemented | `src/anomaly_detection/batch_inference.py` scores pandas feature batches; segmented models route each row by `entity_type`. |
 | Prediction contract | Implemented | Each record includes model version, entity, score, anomaly flag, threshold, timestamp, feature hash, and feature payload. |
 | JSONL persistence | Implemented | `logs/predictions/batch_predictions.jsonl` and `logs/predictions/online_predictions.jsonl`. |
@@ -65,11 +65,11 @@ Mark anomalies using model prediction output
 Write prediction evidence to JSONL (and ml.batch_predictions in database mode)
 ```
 
-Current active model (2026-11-26):
+Current active model (2026-11-30):
 
 ```text
 model_name: isolation_forest
-model_version: v007
+model_version: v008
 model_kind: segmented (campaign, customer, funnel_day, product, user, web_customer)
 feature_schema_version: feature_schema_v003
 snapshot_type: real_source_extract
@@ -329,14 +329,14 @@ pointer: `ml.active_model_pointer` in database mode (`pointer_source: postgres`)
 `PROJECT4_POINTER_POLL_SECONDS` (default 30) and swaps the model in-process when the
 pointer changes.
 
-The active model on 2026-11-26:
+The active model on 2026-11-30:
 
 | Field | Value |
 |---|---|
 | Model name | `isolation_forest` |
-| Active version | `v007` |
+| Active version | `v008` |
 | Model kind | segmented (6 entity types; each request is scored by its `entity_type`'s segment) |
-| Artifact path | `artifacts/models/isolation_forest/model_version=v007/model.joblib` |
+| Artifact path | `artifacts/models/isolation_forest/model_version=v008/model.joblib` |
 | Feature schema version | `feature_schema_v003` |
 | Feature count | `52` in total (each segment scores its own subset) |
 | Snapshot type | `real_source_extract` |
@@ -377,7 +377,7 @@ The service loads the model once into memory through `OnlineInferenceService`. I
 
 ### Threshold behavior
 
-The v004 baseline artifact (like v002 before it) does not include an explicit threshold field.
+The v008 baseline artifact does not include an explicit threshold field.
 
 For online scoring, the service uses `0.0` as the fallback threshold. This matches the standard Isolation Forest decision boundary where negative `decision_function` values are treated as more anomalous.
 
@@ -402,7 +402,7 @@ The full list of metric families is in the README ("Metrics and monitoring").
 |---|---|
 | Drift status | The response carries the latest drift-job status of the request's segment; there is no per-request drift evaluation. |
 | Prediction persistence | JSONL always and `ml.online_predictions` in database mode, written after the response; failures are counted, never returned to the client. |
-| Rollback | `/admin/rollback` supports dry-run and applied rollback through the shared pointer; applied end to end on 2026-11-16 (v005 → v004 in compose and on both kind replicas). v007 is active; its rollback target is v006 (dry run 2026-11-26). |
+| Rollback | `/admin/rollback` supports dry-run and applied rollback through the shared pointer; applied end to end on 2026-11-16 (v005 → v004 in compose and on both kind replicas). v008 is active; its rollback target is v007 (dry run 2026-11-30). |
 | Threshold tuning | Uses fallback `0.0`; no version has an explicit threshold artifact yet. |
 | Authentication | One shared admin token for `/admin/*`; no users or roles. Prediction endpoints are open on the local network. |
 
