@@ -41,7 +41,7 @@ at 3,99,997 customers. Synthetic data, one local machine (16 threads), not produ
 | Batch | `5d77423e-65a7-4cec-92d2-8d2b32ffa0aa`: 11,85,050 rows, 59,255 anomalies | 574 s |
 | Verify | 14/14 | |
 
-CI runs the default size (about 500 customers), not this run. Checks, counts and hashes:
+CI runs the default size (about 500 customers, 777 tests), not this run. Checks, counts and hashes:
 [docs/scale_run_evidence.md](docs/scale_run_evidence.md). Procedure: "Running at scale"
 under "Batch inference".
 
